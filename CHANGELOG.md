@@ -6,6 +6,8 @@
 
 ## [Unreleased]
 
+## [1.1.7] - 2026-12-12
+
 ### Security
 
 - ビルドに使う Go を 1.27.5 に引き上げた。1.27.4 の標準ライブラリには、govulncheck が到達可能と判定する脆弱性が 4 件（GO-2026-7038 / GO-2026-7049 / GO-2026-7051 / GO-2026-7052）あり、いずれも 1.27.5 で修正されている。対象は `encoding/json` と `net/http`。動作の変更はなく、配布バイナリの再ビルドが目的。
@@ -141,6 +143,7 @@
   （golangci-lint / goreleaser / govulncheck）は go.mod の tool ディレクティブで
   管理する。
 
+[1.1.7]: https://github.com/kan/notify-slack/releases/tag/v1.1.7
 [1.1.6]: https://github.com/kan/notify-slack/releases/tag/v1.1.6
 [1.1.5]: https://github.com/kan/notify-slack/releases/tag/v1.1.5
 [1.1.4]: https://github.com/kan/notify-slack/releases/tag/v1.1.4
