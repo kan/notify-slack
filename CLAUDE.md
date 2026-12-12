@@ -121,8 +121,11 @@ go tool -modfile=tools/release/go.mod gocredits .        # CREDITS の中身を�
   - 呼ぶジョブには権限を 4 つとも書き、`concurrency` は付けない（run を並べるのは
     共通の workflow。呼ぶ側にも付けると deadlock として止まる）
 - `.github/workflows/tagpr-label.yml`: リリース PR のラベルを付け外ししたら
-  （`pull_request_target`）、リリース PR を draft にし、`tagpr.yml` を `workflow_dispatch` で
-  起動して作り直させる。これも kan/tagpr-scripts の共通の workflow を呼ぶだけ（kan/tagpr-scripts#3）。
+  （`pull_request` の `labeled` / `unlabeled`）、リリース PR を draft にし、`tagpr.yml` を
+  `workflow_dispatch` で起動して作り直させる。これも kan/tagpr-scripts の共通の workflow を
+  呼ぶだけ（kan/tagpr-scripts#3）。
+  - **`on:` を `pull_request_target` に戻さない。** public repo では GitHub が既定のポリシーで止め、
+    run が `startup_failure` になる。共通の workflow も `pull_request` 以外では落ちる（kan/tagpr-scripts#18）
   - 呼ぶ行の SHA は `tagpr.yml` と同じにする（`verify-subtree.mjs` がこちらも照合する）
   - 権限は `actions: write` と `pull-requests: write`。何も checkout しない
   - `tagpr.yml` の名前と `workflow_dispatch:` を消さない（これが起動する）
