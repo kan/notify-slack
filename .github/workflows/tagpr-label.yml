@@ -8,10 +8,11 @@ name: tagpr-label
 # See the tagpr-scripts README, "Rebuild the release pull request when its
 # version label changes".
 #
-# pull_request_target runs on main and checks nothing out, so no code from the
-# pull request runs here.
+# Nothing is checked out, so no code from the pull request runs here. Not
+# pull_request_target: GitHub blocks it in public repositories by default, and
+# the run ends in startup_failure (kan/tagpr-scripts#18).
 on:
-  pull_request_target:
+  pull_request:
     types: [labeled, unlabeled]
 
 permissions: {}
@@ -20,7 +21,7 @@ jobs:
   rebuild:
     # The same SHA as tagpr.yml and release.yml. Move them all in the pull
     # request that runs git subtree pull (CLAUDE.md, "scripts/tagpr").
-    uses: kan/tagpr-scripts/.github/workflows/tagpr-label.yml@f95892b128286dd1f84eea57f1e08a17e1f26eb3
+    uses: kan/tagpr-scripts/.github/workflows/tagpr-label.yml@be6095beb0c6fe918900c5e1d38f2309e0b94268
     permissions:
       actions: write        # Start tagpr.yml with workflow_dispatch
       pull-requests: write  # Mark the release PR draft
