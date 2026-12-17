@@ -16,7 +16,8 @@ notify-slack をコーディングエージェントが扱うための要点を�
   - 標準入力: stdin を投稿する（空なら投稿しない）。
   - コマンド実行: 位置引数（`-- <command>`）を実行し、結合出力(stdout+stderr)を
     投稿する（`runCommandMode` / `runCommand` / `buildCommandMessage`）。
-  - ファイル添付: `-f` でアップロードし、stdin を添付コメントにする。
+  - ファイル添付: `-f` でアップロードし、stdin を添付コメントにする（stdin が空なら
+    アップロードもしない）。
 - env 読み込み: `loadEnv` が `kingpin.Parse` の前に dotenv を反映する
   （`-e` 指定、なければ `./.env` → `/etc/notify-slack.env`）。既存の環境変数は
   上書きしない。パスは `envFilePathFromArgs` が `os.Args` から直接抽出する
@@ -163,7 +164,7 @@ go tool -modfile=tools/release/go.mod gocredits .        # CREDITS の中身を�
 
 ## リリース手順
 
-**リリースは tagpr のリリース PR をマージして始める**（v1.1.3 の次の版から）。
+**リリースは tagpr のリリース PR をマージして始める。**
 `CHANGELOG.md` の節の書き換えとタグは、リリース PR とワークフローが行う。
 **「CHANGELOG に vX.Y.Z を追加」のコミットを手で作らない。タグも手で打たない**
 （打ち直すときを除く。下の 3）。
