@@ -43,16 +43,16 @@ go tool -modfile=tools/go.mod govulncheck ./...         # 既知脆弱性チェ�
 （`-modfile` でも `./...` はルートの module を指す）。個別に `go install` しない。
 
 - 開発ツール（`golangci-lint` / `govulncheck`）は `tools/go.mod`
-- リリースのツール（`goreleaser` / `gocredits`）は `tools/release/go.mod`
+- リリースのツール（`goxz` / `gocredits`）は `tools/release/go.mod`
 
 ```bash
-go tool -modfile=tools/release/go.mod goreleaser check   # .goreleaser.yaml の検査
+bash scripts/tagpr/build-goxz.sh v0.0.0                  # リリースと同じアーカイブを dist/ に作る
 go tool -modfile=tools/release/go.mod gocredits .        # CREDITS の中身を出す
 ```
 
 - Dependabot は `/tools` と `/tools/release` を別の項目で見る（`dependabot.yml`）
 - **`tools/go.mod` と `tools/release/go.mod` の go の行（と toolchain の行）はルートと
-  同じにする。** ルートの go を上げるときはこちらも上げる（CI の `goreleaser-check` の
+  同じにする。** ルートの go を上げるときはこちらも上げる（CI の `release-build` の
   ジョブが食い違いを落とす）
 - tidy は module ごとに要る。`go mod tidy`、`go mod tidy -C tools`、
   `go mod tidy -C tools/release` の 3 つで、CI が `-diff` で 3 つとも確かめる
@@ -100,8 +100,8 @@ go tool -modfile=tools/release/go.mod gocredits .        # CREDITS の中身を�
 
 - `.github/workflows/ci.yml`: push(main) / PR で gofmt / `go mod tidy -diff` / vet / test /
   golangci-lint を回す。`scripts/tagpr/` と tagpr.yml の呼ぶ行の SHA の照合（`verify-subtree.mjs`）もする。
-  tidy はルート、`tools`、`tools/release` の 3 つを見る。`goreleaser check` も回す（`.goreleaser.yaml` は
-  タグを出すときにしか読まれないため）。
+  tidy はルート、`tools`、`tools/release` の 3 つを見る。リリースと同じ `build-goxz.sh` で
+  アーカイブも作る（`release-build`。`tools/release/goxz.args` の間違いを、タグを打つ前に落とすため）。
 - `.github/workflows/security.yml`: push / PR / 週次で govulncheck。
 - `.github/workflows/tagpr.yml`: push(main) でリリース PR を作り直す。リリース PR の
   マージでタグを打ち、`release.yml` をそのタグで `workflow_dispatch` で起動する
@@ -138,8 +138,9 @@ go tool -modfile=tools/release/go.mod gocredits .        # CREDITS の中身を�
     main の上にあるか（`release-tag.mjs`。プレリリースかもここで決める）、CHANGELOG の節があるか、
     `CREDITS` が最新かを確かめる。gocredits（依存のコード）は attestation に署名できるジョブではなく
     ここで走る。続く `build` のジョブで、走っている Go が go.mod の版と同じかを確かめ、
-    `goreleaser release --skip=publish` でアーカイブを作り、build provenance の attestation を付ける。
-    GoReleaser に token は渡さない
+    `scripts/tagpr/build-goxz.sh` が `tools/release/goxz.args` に従って goxz でアーカイブを作り、
+    build provenance の attestation を付ける。goxz に token は渡さない。
+    **`.goreleaser.yaml` を足さない**（`goxz.args` と両方あるとビルドが落ちる）
   - `release`（`release-go.yml`、`contents: write`）: CHANGELOG の節を本文にして Release を draft で作り、
     アーカイブを載せてから公開する。前の試行が残した Release を見て、draft なら作り直し、
     公開済みなら何もしない
@@ -148,11 +149,10 @@ go tool -modfile=tools/release/go.mod gocredits .        # CREDITS の中身を�
     渡さないと通らない。1.1.6 までは notify-slack の `release.yml` が署名したので、`--repo` だけで確かめる
   - **immutable releases を有効にしてある。** 公開した Release のアセットとタグは変えられない
     （Release の削除はできる）。アセットを載せるのは draft の間だけ
-  - **ビルドは再現可能にしてある**（`.goreleaser.yaml` の `-trimpath`、`mod_timestamp`、アーカイブ内の
-    時刻と所有者）。再実行で同じアーカイブができるので、attestation の付いたものと食い違わない。
-    GoReleaser の版を上げるとアーカイブのバイトが変わりうるので、上げるのはリリースの間にする
-  - `.goreleaser.yaml` の `before.hooks` で tree を書き換えない（`go mod tidy` を入れない）。
-    タグが持つものをそのままビルドする。tidy のし忘れは CI が拾う
+  - **ビルドは再現可能**（goxz が `-trimpath` を付け、アーカイブ内の時刻と所有者をそろえる）。
+    再実行で同じアーカイブができるので、attestation の付いたものと食い違わない。
+    goxz の版を上げるとアーカイブのバイトが変わりうるので、上げるのはリリースの間にする
+  - タグが持つものをそのままビルドする（`go mod tidy` はしない）。tidy のし忘れは CI が拾う
 - `.github/workflows/toolchain.yml`: 週次で go.mod の go ディレクティブが最新の
   安定版 Go かを確かめる（Dependabot は go ディレクティブを上げない）。
 - `.github/workflows/verify-lockfile.yml`: push(main) / PR で `actions.lock` が
@@ -230,13 +230,11 @@ go tool -modfile=tools/release/go.mod gocredits .        # CREDITS の中身を�
 
    マージの push で走る tagpr の run がマージコミットにタグを打ち（annotated に
    打ち直す）、同じ run が `release.yml` をそのタグで起動する。**タグが打たれるまで
-   main へほかの PR をマージしない。** tagpr の run は前の run が終わるまで待ち、待っている
-   run は新しい push の run に置き換えられる（cancelled になる）。置き換えられたら、
-   次の tagpr の run がマージコミットの run を再実行してタグを打たせる（手で再実行しなくてよい）。
-   **手で `gh run rerun <run-id>` するのは、次の run がそれをできなかったとき（警告を出して
-   「already has `## [X.Y.Z]`」で赤になったとき）だけ。** マージコミットの tagpr のジョブが
-   cancelled ではなく落ちていたら、原因を直してから手で再実行する。どの場合も、版だけ上がった
-   リリース PR が draft で残ることがある。draft を手で外さず、マージもしない。
+   main へほかの PR をマージしない。** 後の push の run が先に走ると、「already has
+   `## [X.Y.Z]`」で赤になり、リリース PR が draft で残ることがある。待っているマージの run が
+   タグを打って作り直すので、赤い run は再実行しなくてよい。draft を手で外さず、マージもしない。
+   **`gh run rerun <run-id>` で手で再実行するのは、マージコミットの run が落ちたか（原因を
+   直してから）、手で取り消されたとき。** 自動では再実行されない。
 
    **タグを打った後で run が落ちたとき（annotated への打ち直し、`release.yml` の起動）と、
    残ったリリース PR の扱いは、[scripts/tagpr/README.md](scripts/tagpr/README.md) の

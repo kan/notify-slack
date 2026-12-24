@@ -27,7 +27,7 @@ updates:
       - dependency-name: golang.org/x/vuln
         dependency-type: all
 
-  # Release tools (tools/release/go.mod: goreleaser, gocredits). A module of
+  # Release tools (tools/release/go.mod: goxz, gocredits). A module of
   # its own so that they do not share a build list with the binary. Every
   # require there is `// indirect`, and Dependabot updates only direct ones
   # unless told, so name the tools.
@@ -36,7 +36,7 @@ updates:
     schedule:
       interval: weekly
     allow:
-      - dependency-name: github.com/goreleaser/goreleaser/v2
+      - dependency-name: github.com/Songmu/goxz
         dependency-type: all
       - dependency-name: github.com/Songmu/gocredits
         dependency-type: all

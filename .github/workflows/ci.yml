@@ -25,7 +25,7 @@ jobs:
             echo "$unformatted"
             exit 1
           fi
-      # The release does not tidy (.goreleaser.yaml), so a forgotten tidy
+      # The release does not tidy (build-goxz.sh), so a forgotten tidy
       # stops here instead of shipping
       - name: go mod tidy
         run: go mod tidy -diff
@@ -55,9 +55,10 @@ jobs:
       - name: golangci-lint
         run: go tool -modfile=tools/go.mod golangci-lint run ./...
 
-  # .goreleaser.yaml is read only when a tag is released; check it on every
-  # change instead
-  goreleaser-check:
+  # Make the archives of a release, with the script the release runs
+  # (build-go.yml), so that a mistake in tools/release/goxz.args stops here
+  # instead of at the tag. goxz has no command that only checks its arguments.
+  release-build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
@@ -66,7 +67,9 @@ jobs:
       - uses: actions/setup-go@v7.1.0
         with:
           go-version-file: go.mod
-          cache-dependency-path: tools/release/go.sum
+          cache-dependency-path: |
+            go.sum
+            tools/release/go.sum
       # tools/go.mod and tools/release/go.mod follow the root's go and
       # toolchain lines. Nothing raises them on their own (toolchain.yml reads
       # only the root, and a Dependabot update can add a toolchain line), and a
@@ -88,5 +91,5 @@ jobs:
       # tools/release/go.sum
       - name: go mod tidy (tools/release)
         run: go mod tidy -C tools/release -diff
-      - name: goreleaser check
-        run: go tool -modfile=tools/release/go.mod goreleaser check
+      - name: Build the archives
+        run: bash scripts/tagpr/build-goxz.sh v0.0.0
