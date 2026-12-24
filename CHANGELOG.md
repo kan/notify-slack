@@ -6,6 +6,8 @@
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-24
+
 ### Changed
 
 - リリースのアーカイブの形を変えた。取得と展開を自動化しているスクリプトは、合わせて直す必要がある。バイナリの作り方と、アーカイブの拡張子より前の名前は変わらない。
@@ -149,6 +151,7 @@
   （golangci-lint / goreleaser / govulncheck）は go.mod の tool ディレクティブで
   管理する。
 
+[1.2.0]: https://github.com/kan/notify-slack/releases/tag/v1.2.0
 [1.1.7]: https://github.com/kan/notify-slack/releases/tag/v1.1.7
 [1.1.6]: https://github.com/kan/notify-slack/releases/tag/v1.1.6
 [1.1.5]: https://github.com/kan/notify-slack/releases/tag/v1.1.5
