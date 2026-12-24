@@ -10,7 +10,7 @@ name: release
 # re-run them are in the tagpr-scripts README, "The Go release workflows".
 #
 # - build-go.yml checks the tag, its CHANGELOG section and CREDITS (read only),
-#   then builds the archives with GoReleaser and attests them.
+#   then builds the archives with goxz (tools/release/goxz.args) and attests them.
 # - release-go.yml creates the release as a draft with the archives and
 #   publishes it. Immutable releases are enabled, so once the release is
 #   published its assets and tag cannot be changed.
@@ -32,7 +32,7 @@ jobs:
   # The SHAs are the tagpr-scripts commit pulled into scripts/tagpr/, the same
   # as tagpr.yml (verify-subtree.mjs checks these lines too).
   build:
-    uses: kan/tagpr-scripts/.github/workflows/build-go.yml@be6095beb0c6fe918900c5e1d38f2309e0b94268
+    uses: kan/tagpr-scripts/.github/workflows/build-go.yml@1565578aea2e9f1edd6c32292d782e267e46cadf
     permissions:
       contents: read
       id-token: write           # Sigstore signing certificate for attestations
@@ -41,7 +41,7 @@ jobs:
 
   release:
     needs: build
-    uses: kan/tagpr-scripts/.github/workflows/release-go.yml@be6095beb0c6fe918900c5e1d38f2309e0b94268
+    uses: kan/tagpr-scripts/.github/workflows/release-go.yml@1565578aea2e9f1edd6c32292d782e267e46cadf
     permissions:
       contents: write  # Create and publish the release
     with:

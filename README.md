@@ -15,7 +15,9 @@
 ### リリースバイナリ
 
 [Releases](https://github.com/kan/notify-slack/releases) から OS / アーキテクチャ
-に合ったアーカイブ（linux / macOS / Windows、amd64 / arm64）を取得する。
+に合ったアーカイブ（linux / macOS / Windows、amd64 / arm64）を取得する。linux は `.tar.gz`、
+macOS と Windows は `.zip` で、バイナリはアーカイブと同じ名前のディレクトリに入っている
+（1.1.7 までは macOS も `.tar.gz` で、ディレクトリは無い）。
 
 アーカイブには、GitHub Actions でこのリポジトリからビルドされたことを示す
 build provenance の attestation が付いている（1.1.5 より後の版）。取得したアーカイブは

@@ -1,0 +1,7 @@
+# What a release builds: one line is the arguments of one goxz run. The rules are in
+# scripts/tagpr/README.md ("The Go release workflows"). build-goxz.sh reads it, in the release
+# (build-go.yml) and in the release-build job of ci.yml alike:
+#   bash scripts/tagpr/build-goxz.sh v0.0.0
+#
+# goxz adds LICENSE, CREDITS, README.md and CHANGELOG.md to each archive on its own.
+-n notify-slack -os linux,darwin,windows -arch amd64,arm64 .
